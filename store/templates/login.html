@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  body {
+    background-color: #0d2b5c; /* same as index.html */
+    font-family: "Poppins", sans-serif;
+  }
+
+  .login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 85vh;
+  }
+
+  .login-box {
+    background-color: #ffffff;
+    border-radius: 15px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    padding: 40px 30px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+
+  .login-box img {
+    height: 120px;
+    margin-bottom: 15px;
+  }
+
+  .login-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #001f3f;
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    font-weight: 500;
+    color: #001f3f;
+    text-align: left;
+    width: 100%;
+  }
+
+  .form-control {
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #ccc;
+  }
+
+  .btn-login {
+    background-color: #001f3f;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    width: 100%;
+    font-weight: 500;
+    transition: 0.3s ease;
+  }
+
+  .btn-login:hover {
+    background-color: #003366;
+    color: #ffcc00;
+  }
+
+  .alert-danger {
+    background-color: #ffcccc;
+    border: none;
+    color: #a94442;
+    font-weight: 500;
+  }
+
+  hr {
+    border-top: 1px solid #eee;
+  }
+</style>
+
+<div class="login-container">
+  <div class="login-box">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Shopping_cart_with_food_clip_art_2.svg/307px-Shopping_cart_with_food_clip_art_2.svg.png" alt="Cart Logo">
+    <div class="login-title">Login Account</div>
+    <hr>
+
+    <form action="/login" method="POST">
+      {% csrf_token %}
+      {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <div class="form-group mb-3">
+        <label>Email</label>
+        <input required type="email" name="email" value="{{ values.email }}" class="form-control" placeholder="example@gmail.com">
+      </div>
+
+      <div class="form-group mb-4">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="********">
+      </div>
+
+      <input type="submit" class="btn-login" value="Login">
+    </form>
+  </div>
+</div>
+
+{% endblock %}

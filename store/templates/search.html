@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load cart %}
+{% load custom_filter %}
+
+{% block content %}
+<style>
+  /* Background same as index.html */
+  body {
+    background-color: #0d2b5c;
+    font-family: "Poppins", sans-serif;
+  }
+
+  /* Category Sidebar */
+  .list-group-item {
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background-color: #001f3f;
+    color: #fff;
+    font-weight: 500;
+    transition: 0.3s ease;
+  }
+
+  .list-group-item:hover,
+  .list-group-item.active {
+    background-color: #003366;
+    color: #ffcc00;
+    transform: translateX(4px);
+  }
+
+  /* Product Cards */
+  .card {
+    border: none;
+    border-radius: 15px;
+    background-color: #ffffff;
+    color: #001f3f;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  }
+
+  .card-img-top {
+    height: 230px;
+    overflow: hidden;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    background-color: #f8f8f8;
+  }
+
+  .card-img-top img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 15px;
+  }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 5px;
+  }
+
+  .price {
+    font-weight: 500;
+    font-size: 15px;
+    color: #0d2b5c;
+  }
+
+  /* Buttons */
+  .btn-dark {
+    background-color: #001f3f;
+    border: none;
+    padding: 8px 0;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: 0.3s ease;
+  }
+
+  .btn-dark:hover {
+    background-color: #003366;
+    color: #ffcc00;
+  }
+
+  .btn-light {
+    background-color: #e9ecef;
+    border: none;
+    font-weight: 600;
+    color: #001f3f;
+  }
+
+  .btn-light:hover {
+    background-color: #dcdcdc;
+  }
+
+  .category-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffcc00;
+    margin-bottom: 10px;
+  }
+</style>
+
+<!-- Main Container -->
+<div class="container-fluid mt-4">
+  <div class="row">
+
+    <!-- Sidebar -->
+    <div class="col-lg-2 col-md-3 mb-4">
+      <div class="category-title">Filter by Category</div>
+      <div class="list-group">
+        <a href="/" class="list-group-item list-group-item-action">All Products</a>
+        {% for category in categories %}
+          <a href="/?category={{ category.id }}" class="list-group-item list-group-item-action">
+            {{ category.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="col-lg-10 col-md-9">
+      <p style="font-size: 20px; font-weight: 600; color: #ffcc00;">
+        Search results for "{{ request.GET.q }}"
+      </p>
+
+      <div class="row">
+        {% for product in data %}
+        <div class="col-md-3 col-sm-6 mb-4 d-flex">
+          <div class="card flex-fill text-center">
+            <div class="card-img-top">
+              <a href="{{ product.image.url }}" target="_blank">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              </a>
+            </div>
+            <div class="card-body">
+              <div>
+                <h6 class="card-title">{{ product.name }}</h6>
+                <p class="price">₹ {{ product.price }}</p>
+              </div>
+
+              <div>
+                {% if product|is_in_cart:request.session.cart %}
+                <div class="row no-gutters align-items-center">
+                  <form action="/#{{ product.id }}" class="col-3" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="product" value="{{ product.id }}">
+                    <input type="hidden" name="remove" value="True">
+                    <input type="submit" value="-" class="btn btn-light w-100">
+                  </form>
+
+                  <div class="col text-center">
+                    {{ product|cart_quantity:request.session.cart }} in Cart
+                  </div>
+
+                  <form action="/#{{ product.id }}" class="col-3" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="product" value="{{ product.id }}">
+                    <input type="submit" value="+" class="btn btn-light w-100">
+                  </form>
+                </div>
+                {% else %}
+                <form action="/#{{ product.id }}" method="post" class="mt-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="product" value="{{ product.id }}">
+                  <input type="submit" class="btn btn-dark w-100" value="Add To Cart">
+                </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <p style="color: white;">No products found for your search.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
