@@ -1,7 +1,3 @@
-
-
-
-
 from django.shortcuts import render, redirect
 from store.models.product import Product
 from store.models.category import Category
